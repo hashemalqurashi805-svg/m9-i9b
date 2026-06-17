@@ -35,13 +35,12 @@ def compile_to_cypher(shape: ShapeId, slots: dict) -> tuple[str, dict]:
       -> ("MATCH (r:Recipe)-[:USES_INGREDIENT]->(:Ingredient {name: $ingredient}) ...",
           {"ingredient": "ginger"})
     """
-    # TODO (compile):
-    # 1. Look up the template in CANONICAL_CYPHER[shape]. Raise KeyError
-    #    if missing — that's an upstream bug in detect_shape, not a
-    #    compile-time mistake.
-    # 2. Return (template, slots). Do not string-format the template
-    #    with the slot values; the driver binds $params at query time.
-    raise NotImplementedError(
-        "compile_to_cypher is not yet implemented — see the Integration "
-        "Guide Cypher Compilation section and the docstring above."
-    )
+    # 1. استرجاع القالب الثابت من القاموس المخصص.
+    # إذا لم يكن الشكل موجوداً، سيرفع خطأ KeyError تلقائياً، 
+    # وهو التصرف الصحيح لأن المشكلة في منطق التصنيف (Upstream).
+    template = CANONICAL_CYPHER[shape]
+    
+    # 2. إرجاع القالب وقاموس المتغيرات (slots) كما هما.
+    # التنبيه: لا تقم بأي عملية تنسيق نصي (f-string أو .format)
+    # لأن محرك Neo4j سيقوم بربط المتغيرات ($params) عند وقت التنفيذ.
+    return template, slots

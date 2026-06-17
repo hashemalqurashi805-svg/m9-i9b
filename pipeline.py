@@ -21,16 +21,21 @@ def answer(driver, question: str) -> list[dict]:
     detect_shape returns None — surface that to the caller; do not
     swallow it into an empty result list.
     """
-    # TODO (orchestrator):
-    # 1. Call detect_shape(question). If it returns None, raise
-    #    UnsupportedQueryError(question) — fail-loud is part of the
-    #    contract, do NOT return [].
-    # 2. Call extract_slots(question, shape) to fill the slot dict.
-    # 3. Call compile_to_cypher(shape, slots) to get (cypher, params).
-    # 4. Open a session on `driver`, run `session.run(cypher, **params)`,
-    #    and convert each row to a plain dict via row.data().
-    # 5. Return the list of dicts.
-    raise NotImplementedError(
-        "pipeline.answer is not yet implemented — see the Integration "
-        "Guide Pipeline Orchestration section."
-    )
+    # 1. تصنيف القصد (Shape detection)
+    shape = detect_shape(question)
+    if shape is None:
+        raise UnsupportedQueryError(question)
+    
+    # 2. استخراج المتغيرات (Slots)
+    slots = extract_slots(question, shape)
+
+    # 3. تجميع الاستعلام (Compilation)
+    cypher, params = compile_to_cypher(shape, slots)
+
+    # 4. تنفيذ الاستعلام على Neo4j
+    with driver.session() as session:
+        result = session.run(cypher, **params)
+        rows = [row.data() for row in result]
+
+    # 5. إرجاع النتائج بشكل منظم
+    return rows
